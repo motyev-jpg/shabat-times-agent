@@ -1,4 +1,4 @@
----
+﻿---
 name: shabbat-times
 description: Builds a one-page Hebrew PDF of this week's Shabbat times and prayer times for Talmon (טלמון). Runs every Friday at 08:00 as a Make scenario that reads the Excel data from Google Drive and saves the PDF to Drive. Use when the user asks for the Shabbat times sheet/PDF (דף זמני שבת, זמני שבת טלמון), or invokes /shabbat-times. The local script is a fallback.
 ---
@@ -9,7 +9,7 @@ description: Builds a one-page Hebrew PDF of this week's Shabbat times and praye
 
 - **Primary: Make scenario "Shabbat Times PDF (Drive)"** (scenario id 8897793, team "My Team", eu1.make.com). Runs every Friday at 08:00, Asia/Jerusalem.
   1. Reads `zmanei_shabbat` and `MINCHA-TIME` (Google Sheets) from the Drive folder "זמני-שבת".
-  2. Fetches the day's zmanim from Hebcal (latitude 31.9, longitude 35.0).
+  2. Fetches the day's zmanim from Hebcal (latitude 31.9258, longitude 35.1353).
   3. Claude Haiku 5.5 (`claude-haiku-5-5`) builds the one-page Hebrew HTML. The prompt is in [make/haiku-prompt.md](make/haiku-prompt.md).
   4. PDF.co converts the HTML to PDF.
   5. The PDF is uploaded to the Drive folder as `shabbat-YYYY-MM-DD.pdf`.

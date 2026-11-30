@@ -1,4 +1,4 @@
-# shabat-times-agent
+﻿# shabat-times-agent
 
 Claude Code skill ושלם Make scenario שמפיקים דף PDF בעברית (עמוד אחד) עם זמני השבת וזמני התפילות. הזמנים הם עבור טלמון, מאתר [ישיבה](https://www.yeshiva.org.il) (בסקריפט המקומי) או Hebcal (ב-Make).
 
@@ -52,7 +52,7 @@ python -I "$env:USERPROFILE\.claude\skills\shabbat-times\scripts\make_shabbat_pd
 
 ## הערות
 
-- קואורדינטות Hebcal (31.9 N, 35.0 E) הן קירוב של טלמון; השקיעה עשויה להיות שונה בדקה-שתיים מזו של ישיבה.
+- קואורדינטות Hebcal (31.9258 N, 35.1353 E, Dolev) הן של דולב (מקור: Wikipedia); השקיעה עשויה להיות שונה בדקה-שתיים מזו של ישיבה.
 - כלל רבנו תם (שקיעה + 72 דקות) הוא הנחה שצריך לבדוק מול ישיבה.
 
 ## התאמה ליישוב אחר

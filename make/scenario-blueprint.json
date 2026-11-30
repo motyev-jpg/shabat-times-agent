@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "Shabbat Times PDF (Drive)",
   "metadata": { "version": 1 },
   "scheduling": { "type": "weekly", "days": [5], "time": "08:00" },
@@ -31,7 +31,7 @@
       "version": 4,
       "parameters": {},
       "mapper": {
-        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9&longitude=35.0&date={{formatDate(now; \"YYYY-MM-DD\")}}",
+        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9258&longitude=35.1353&date={{formatDate(now; \"YYYY-MM-DD\")}}",
         "method": "get",
         "parseResponse": false
       }
@@ -42,7 +42,7 @@
       "version": 4,
       "parameters": {},
       "mapper": {
-        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9&longitude=35.0&date={{formatDate(addDays(now; 1); \"YYYY-MM-DD\")}}",
+        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9258&longitude=35.1353&date={{formatDate(addDays(now; 1); \"YYYY-MM-DD\")}}",
         "method": "get",
         "parseResponse": false
       }
