@@ -1,0 +1,99 @@
+{
+  "name": "Shabbat Times PDF (Drive)",
+  "metadata": { "version": 1 },
+  "scheduling": { "type": "weekly", "days": [5], "time": "08:00" },
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "url": "https://docs.google.com/spreadsheets/d/<ZMANEI_SHEET_ID>/export?format=csv",
+        "method": "get",
+        "parseResponse": false
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "url": "https://docs.google.com/spreadsheets/d/<MINCHA_SHEET_ID>/export?format=csv",
+        "method": "get",
+        "parseResponse": false
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9&longitude=35.0&date={{formatDate(now; \"YYYY-MM-DD\")}}",
+        "method": "get",
+        "parseResponse": false
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "url": "https://www.hebcal.com/zmanim?cfg=json&latitude=31.9&longitude=35.0&date={{formatDate(addDays(now; 1); \"YYYY-MM-DD\")}}",
+        "method": "get",
+        "parseResponse": false
+      }
+    },
+    {
+      "id": 5,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": { "__IMTCONN__": "<ANTHROPIC_CONNECTION_ID>" },
+      "mapper": {
+        "model": "claude-haiku-5-5",
+        "max_tokens": 6000,
+        "messages": [
+          {
+            "role": "user",
+            "inputType": "single",
+            "content": "See make/haiku-prompt.md for the full prompt text (it maps {{1.data}}, {{2.data}}, {{3.data}}, {{4.data}})."
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "module": "pdf-co:HTMLtoPDF",
+      "version": 1,
+      "parameters": { "__IMTCONN__": "<PDFCO_CONNECTION_ID>" },
+      "mapper": {
+        "convert": { "convertType": "fromHtml", "html": "{{5.content[1].text}}" },
+        "name": "shabbat-{{formatDate(now; \"YYYY-MM-DD\")}}.pdf",
+        "paperSize": "a4",
+        "printBackground": true,
+        "export": { "exportType": "downloadFile" }
+      }
+    },
+    {
+      "id": 7,
+      "module": "http:DownloadFile",
+      "version": 4,
+      "parameters": {},
+      "mapper": { "url": "{{6.url}}" }
+    },
+    {
+      "id": 8,
+      "module": "google-drive:uploadAFile",
+      "version": 4,
+      "parameters": { "__IMTCONN__": "<DRIVE_CONNECTION_ID>" },
+      "mapper": {
+        "name": "shabbat-{{formatDate(now; \"YYYY-MM-DD\")}}.pdf",
+        "data": "{{7.data}}",
+        "folderId": "<DRIVE_FOLDER_ID>"
+      }
+    }
+  ]
+}

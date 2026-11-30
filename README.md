@@ -1,8 +1,20 @@
 # shabat-times-agent
 
-Claude Code skill שמפיק דף PDF בעברית (עמוד אחד) עם זמני השבת וזמני התפילות. הזמנים הם עבור טלמון, מאתר [ישיבה](https://www.yeshiva.org.il).
+Claude Code skill ושלם Make scenario שמפיקים דף PDF בעברית (עמוד אחד) עם זמני השבת וזמני התפילות. הזמנים הם עבור טלמון, מאתר [ישיבה](https://www.yeshiva.org.il) (בסקריפט המקומי) או Hebcal (ב-Make).
 
-## דרישות
+## ארכיטקטורה
+
+**ראשי: Make scenario** (`make/`), כל יום שישי ב-08:00:
+1. קורא את `zmanei_shabbat` ו-`MINCHA-TIME` (Google Sheets) מתיקיית Drive.
+2. מושך זמנים מ-Hebcal.
+3. Claude Haiku 5.5 בונה את ה-HTML לפי [make/haiku-prompt.md](make/haiku-prompt.md).
+4. PDF.co ממיר ל-PDF, והקובץ נשמר בתיקיית Drive.
+
+[make/scenario-blueprint.json](make/scenario-blueprint.json) הוא תיאור ה-scenario. ה-ids והקישורים מוחלפים ב-placeholders (`<...>`), ולכן צריך למלא אותם לפני ייבוא. ב-blueprint, שדה `content` של Claude הוא placeholder שמפנה ל-prompt; יש להדביק את הטקסט מ-`haiku-prompt.md`.
+
+**גיבוי: סקריפט מקומי** (`scripts/`), עם Windows Task Scheduler.
+
+## דרישות (סקריפט מקומי)
 
 - Windows עם Microsoft Edge (משמש להפקת ה-PDF)
 - Python 3.13 עם `openpyxl`
@@ -17,7 +29,7 @@ pip install openpyxl
 git clone https://github.com/motyev-jpg/shabat-times-agent.git "$env:USERPROFILE\.claude\skills\shabbat-times"
 ```
 
-## הרצה
+## הרצה מקומית
 
 ב-Claude Code: `/shabbat-times`
 
@@ -29,19 +41,20 @@ python -I "$env:USERPROFILE\.claude\skills\shabbat-times\scripts\make_shabbat_pd
 
 כל האפשרויות מתועדות ב-[SKILL.md](SKILL.md).
 
-## קבצי Excel (אופציונלי)
+## קבצי נתונים
 
-הקבצים לא כלולים ב-repository. מקומם ב-`~/Documents/ShabbatTimes/`:
+- **Make:** שני הקבצים כ-Google Sheets באותה תיקייה ב-Drive, עם אותן עמודות.
+- **מקומי:** `~/Documents/ShabbatTimes/zmanei_shabbat.xlsx` ו-`MINCHA-TIME.xlsx`. אם חסרים, הסקריפט משתמש בזמנים מאתר ישיבה ו-30 דקות לפני השקיעה.
 
-| קובץ | תוכן | אם חסר |
-|---|---|---|
-| `zmanei_shabbat.xlsx` | פרשה, תאריך עברי, תאריך לועזי `d.m`, כניסה, יציאה | זמנים מאתר ישיבה |
-| `MINCHA-TIME.xlsx` | העמודות "זמן מנחה", "פרשה" | 30 דקות לפני השקיעה |
+## הרצה שבועית (מקומי)
 
-## הרצה שבועית
+`scripts/run_scheduled.ps1` מיועד ל-Windows Task Scheduler (יום שישי 08:00). הוא מדלג על ההרצה משישי ב-15:00 ועד סוף יום שבת. **חגים לא נבדקים** (גם לא ב-Make).
 
-`scripts/run_scheduled.ps1` מיועד ל-Windows Task Scheduler (יום שישי 08:00). הוא מדלג על ההרצה משישי ב-15:00 ועד סוף יום שבת. **חגים לא נבדקים.** הסקריפט מניח ש-Python מותקן ב-`%LOCALAPPDATA%\Programs\Python\Python313`.
+## הערות
+
+- קואורדינטות Hebcal (31.9 N, 35.0 E) הן קירוב של טלמון; השקיעה עשויה להיות שונה בדקה-שתיים מזו של ישיבה.
+- כלל רבנו תם (שקיעה + 72 דקות) הוא הנחה שצריך לבדוק מול ישיבה.
 
 ## התאמה ליישוב אחר
 
-הקבועים בראש `scripts/make_shabbat_pdf.py`: `PLACE_ID`, `PLACE_NAME`, `TITLE_PLACE`, וזמני התפילות.
+הקבועים בראש `scripts/make_shabbat_pdf.py`: `PLACE_ID`, `PLACE_NAME`, `TITLE_PLACE`, וזמני התפילות. ב-Make: הקואורדינטות ב-URL של Hebcal ושם היישוב ב-prompt.
